@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'theme.dart';
 
 String mmss(Duration d) {
+  final h = d.inHours;
   final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
   final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-  return '$m:$s';
+  return h > 0 ? '$h:$m:$s' : '$m:$s';
 }
 
 class Speaker {
@@ -87,7 +88,7 @@ class Session {
 
   String get dateLabel => '${date.day} ${_bulan[date.month - 1]} ${date.year}';
   String get meta =>
-      '${duration.inMinutes} mnt · ${speakers.length} narasumber';
+    '${mmss(duration)} · ${speakers.length} narasumber';
 
   Map<String, dynamic> toJson() => {
         'id': id,
