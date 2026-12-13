@@ -576,6 +576,31 @@ $bookmarkHtml
         ),
       );
 
+  Widget _highlighted(String text, String query, TextStyle style) {
+    if (query.isEmpty) return Text(text, style: style);
+    final matches =
+        RegExp(RegExp.escape(query), caseSensitive: false).allMatches(text);
+    if (matches.isEmpty) return Text(text, style: style);
+
+    final spans = <TextSpan>[];
+    var last = 0;
+    for (final m in matches) {
+      if (m.start > last) {
+        spans.add(TextSpan(text: text.substring(last, m.start)));
+      }
+      spans.add(TextSpan(
+        text: text.substring(m.start, m.end),
+        style: TextStyle(
+          backgroundColor: Bee.orange.withAlpha(70),
+          fontWeight: FontWeight.w800,
+        ),
+      ));
+      last = m.end;
+    }
+    if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
+    return Text.rich(TextSpan(style: style, children: spans));
+  }
+
   Widget _segmentCard(Segment g) {
     final editing = _editingId == g.id;
     return Padding(
@@ -636,7 +661,11 @@ $bookmarkHtml
               ),
             ),
           ] else
-            Text(g.text, style: const TextStyle(fontSize: 13.5, height: 1.35)),
+            _highlighted(
+              g.text,
+              _search.text.trim(),
+              const TextStyle(fontSize: 13.5, height: 1.35),
+            ),
         ]),
       ),
     );
@@ -655,14 +684,6 @@ class SessionStatsScreen extends StatelessWidget {
       buf.write(str[i]);
     }
     return buf.toString();
-  }
-
-  String _formatIndoDuration(Duration d) {
-    final m = d.inMinutes;
-    final s = d.inSeconds % 60;
-    if (m == 0) return '$s detik';
-    if (s == 0) return '$m menit';
-    return '$m menit $s detik';
   }
 
   String _speakerKey(Speaker sp) => sp.name.trim().toLowerCase();
@@ -1044,7 +1065,7 @@ class SessionStatsScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${_formatIndoDuration(estDuration)} · $wordCount kata',
+                      '${mmss(estDuration)} · $wordCount kata',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,

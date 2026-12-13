@@ -67,6 +67,15 @@ class _LiveTranscriptionScreenState extends State<LiveTranscriptionScreen> {
     });
   }
 
+  String _rangeLabel(Segment g) {
+  final idx = _segments.indexOf(g);
+  if (idx < 0) return mmss(g.at);
+  if (idx + 1 < _segments.length) {
+    return '${mmss(g.at)} - ${mmss(_segments[idx + 1].at)}';
+  }
+  return '${mmss(g.at)} - ...';
+}
+
   Future<void> _halt() async {
     _timer?.cancel();
     await _sub?.cancel();
@@ -208,7 +217,7 @@ class _LiveTranscriptionScreenState extends State<LiveTranscriptionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(children: [
-                      Text('[${mmss(s.at)}]',
+                      Text('[${_rangeLabel(s)}]',
                           style: const TextStyle(
                               color: Colors.white54, fontSize: 11)),
                       const SizedBox(width: 8),
@@ -235,7 +244,7 @@ class _LiveTranscriptionScreenState extends State<LiveTranscriptionScreen> {
               child:
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text('[${mmss(_elapsed)}]',
+                  Text('[${mmss(_elapsed)} - ...]',
                       style: const TextStyle(
                           color: Colors.white54, fontSize: 11)),
                   const SizedBox(width: 8),
